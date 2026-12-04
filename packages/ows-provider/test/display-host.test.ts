@@ -163,8 +163,8 @@ describe("DisplayHostHandler", () => {
       string
     >;
     assert.equal(containerStyle.position, "fixed");
-    assert.equal(containerStyle.bottom, "16px");
-    assert.equal(containerStyle.right, "16px");
+    assert.equal(containerStyle.bottom, "var(--ows-flyout-bottom, 16px)");
+    assert.equal(containerStyle.right, "var(--ows-flyout-right, 16px)");
     assert.equal(containerStyle.opacity, "1");
     assert.equal(containerStyle.width, "360px");
     assert.equal(containerStyle.height, "600px");
@@ -221,6 +221,53 @@ describe("DisplayHostHandler", () => {
     restore();
   });
 
+  it("reads flyout position from --ows-flyout-* with lower-right defaults", () => {
+    const restore = stubViewport(1280, 800);
+    const mock = createMockParent();
+    Object.setPrototypeOf(mock.frame, MockHTMLIFrameElement.prototype);
+    new DisplayHostHandler(mock.parent);
+
+    mock.listeners.get(OWS_REQUEST_DISPLAY_EVENT)?.(
+      serializeRpc({ displayId: DisplayRequestId("14") }),
+    );
+
+    const containerStyle = mock.frame.parentElement.style as unknown as Record<
+      string,
+      string
+    >;
+    assert.equal(containerStyle.top, "var(--ows-flyout-top, auto)");
+    assert.equal(containerStyle.right, "var(--ows-flyout-right, 16px)");
+    assert.equal(containerStyle.bottom, "var(--ows-flyout-bottom, 16px)");
+    assert.equal(containerStyle.left, "var(--ows-flyout-left, auto)");
+    assert.equal(
+      containerStyle.transform,
+      "var(--ows-flyout-transform, none)",
+    );
+    restore();
+  });
+
+  it("drawer ignores --ows-flyout-* position", () => {
+    const restore = stubViewport(360, 900);
+    const mock = createMockParent();
+    Object.setPrototypeOf(mock.frame, MockHTMLIFrameElement.prototype);
+    new DisplayHostHandler(mock.parent);
+
+    mock.listeners.get(OWS_REQUEST_DISPLAY_EVENT)?.(
+      serializeRpc({ displayId: DisplayRequestId("15") }),
+    );
+
+    const containerStyle = mock.frame.parentElement.style as unknown as Record<
+      string,
+      string
+    >;
+    for (const value of Object.values(containerStyle)) {
+      if (typeof value === "string") {
+        assert.doesNotMatch(value, /--ows-flyout-/);
+      }
+    }
+    restore();
+  });
+
   it("keeps flyout on a short-but-wide desktop viewport", () => {
     // 1080p @ 150% DPI with browser chrome often yields height < 632.
     const restore = stubViewport(1280, 600);
@@ -241,8 +288,8 @@ describe("DisplayHostHandler", () => {
     >;
     assert.equal(containerStyle.width, "360px");
     assert.equal(containerStyle.height, "600px");
-    assert.equal(containerStyle.bottom, "16px");
-    assert.equal(containerStyle.right, "16px");
+    assert.equal(containerStyle.bottom, "var(--ows-flyout-bottom, 16px)");
+    assert.equal(containerStyle.right, "var(--ows-flyout-right, 16px)");
     restore();
   });
 

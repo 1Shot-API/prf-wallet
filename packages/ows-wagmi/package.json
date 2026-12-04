@@ -1,6 +1,6 @@
 {
   "name": "@1shotapi/wagmi-connector",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "wagmi connector for the 1Shot Embedded Wallet (OWS Branding Layer iframe)",
   "type": "module",
   "sideEffects": false,
@@ -24,7 +24,7 @@
     "lint": "tsc -p tsconfig.json --noEmit"
   },
   "peerDependencies": {
-    "@1shotapi/ows-provider": ">=0.9.0",
+    "@1shotapi/ows-provider": ">=0.10.0",
     "@wagmi/core": "^3.0.0",
     "viem": "2.x"
   },

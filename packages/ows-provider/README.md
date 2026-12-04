@@ -71,7 +71,7 @@ OWS does not ship Google Analytics or define a product event catalog.
 
 `ows-provider` styles the **host container** passed to `create()`. The iframe fills that container (`width/height: 100%`). **Never reparent the iframe after create** — Postmate messaging breaks. To switch presentation, `destroy()` and create a new proxy against the desired container.
 
-In **flyout** mode, if the host viewport is narrower than `walletSizeX + 32px` (16px margin on each side), the panel opens as a **full-screen drawer** with a bottom wipe open / wipe-down close. Otherwise it stays a fixed lower-right flyout at the configured size (no clamping). Short-but-wide desktop windows keep the flyout — drawer is for narrow / phone-like widths.
+In **flyout** mode, if the host viewport is narrower than `walletSizeX + 32px` (16px margin on each side), the panel opens as a **full-screen drawer** with a bottom wipe open / wipe-down close. Otherwise it shows as a flyout at the configured size (no clamping), in the lower-right corner unless the host moves it (see [Flyout position](#flyout-position)). Short-but-wide desktop windows keep the flyout — drawer is for narrow / phone-like widths.
 
 ```typescript
 import { EWalletPresentationMode, OWSProxy } from "@1shotapi/ows-provider";
@@ -92,8 +92,34 @@ const inline = await OWSProxy.create(previewSlot, walletUrl, {
 
 | Mode | Container | show / hide |
 |------|-----------|-------------|
-| `flyout` | Usually off-page / body child | Wide viewport → lower-right flyout; narrow → full-screen drawer wipe; hide collapses |
+| `flyout` | Usually off-page / body child | Wide viewport → lower-right flyout (movable, see below); narrow → full-screen drawer wipe; hide collapses |
 | `inline` | Page slot (sidebar, preview) | Show = fill; hide = no-op |
+
+#### Flyout position
+
+The flyout opens in the **lower-right corner** by default, 16px from the edges. `ows-provider` writes the container's position inline with `!important`, so ordinary host CSS rules (`bottom`, `right`, …) on the container have no effect. Instead, the position reads these CSS custom properties, which you set on the `create()` container or any ancestor (`:root` works):
+
+| Custom property | Default |
+|-----------------|---------|
+| `--ows-flyout-top` | `auto` |
+| `--ows-flyout-right` | `16px` |
+| `--ows-flyout-bottom` | `16px` |
+| `--ows-flyout-left` | `auto` |
+| `--ows-flyout-transform` | `none` |
+
+To center the wallet in the window:
+
+```css
+.wallet-slot {
+  --ows-flyout-top: 50%;
+  --ows-flyout-left: 50%;
+  --ows-flyout-right: auto;
+  --ows-flyout-bottom: auto;
+  --ows-flyout-transform: translate(-50%, -50%);
+}
+```
+
+Unset `right` / `bottom` (`auto`) whenever you set `top` / `left`, or the box stretches between both edges. Size stays `walletSizeX` × `walletSizeY`; a centered 600px-tall flyout in a window shorter than 600px is cut off at the top and bottom, so pick `walletSizeY` to suit. On narrow viewports the full-screen drawer is used and these properties are ignored.
 
 RPC requests have **no provider-imposed timeout**: user-paced methods (`personal_sign`, `eth_sendTransaction`, `wallet_requestExecutionPermissions`, …) stay pending until the Branding Layer responds or `proxy.destroy()` rejects them. Hosts that need a bound on a specific non-interactive call should apply their own `Promise.race` / abort at the call site.
 

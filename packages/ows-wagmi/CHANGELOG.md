@@ -1,5 +1,12 @@
 # @1shotapi/wagmi-connector
 
+## 1.0.0
+
+### Patch Changes
+
+- Updated dependencies [371ad0a]
+  - @1shotapi/ows-provider@0.10.0
+
 ## 0.2.0
 
 ### Minor Changes

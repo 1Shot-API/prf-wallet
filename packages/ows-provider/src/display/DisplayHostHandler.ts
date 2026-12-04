@@ -16,6 +16,18 @@ import {
 const POPOVER_MARGIN_PX = 16;
 const POPOVER_SHADOW =
   "0 8px 32px color-mix(in srgb, CanvasText 22%, transparent)";
+/**
+ * Flyout position: `[CSS property, host custom property, default]`.
+ * Hosts move the flyout (e.g. center it) by setting the custom properties on
+ * the create() container or an ancestor; the defaults are the lower-right.
+ */
+const FLYOUT_POSITION: ReadonlyArray<readonly [string, string, string]> = [
+  ["top", "--ows-flyout-top", "auto"],
+  ["right", "--ows-flyout-right", `${POPOVER_MARGIN_PX}px`],
+  ["bottom", "--ows-flyout-bottom", `${POPOVER_MARGIN_PX}px`],
+  ["left", "--ows-flyout-left", "auto"],
+  ["transform", "--ows-flyout-transform", "none"],
+];
 /** Wipe duration for drawer open/close (ms). */
 const DRAWER_ANIMATION_MS = 280;
 const DRAWER_EASING = "cubic-bezier(0.32, 0.72, 0, 1)";
@@ -30,7 +42,8 @@ const DRAWER_EASING = "cubic-bezier(0.32, 0.72, 0, 1)";
  */
 export enum EWalletPresentationMode {
   /**
-   * Host-controlled panel: flyout (lower-right) when the viewport is wide
+   * Host-controlled panel: flyout (lower-right by default; move it with the
+   * `--ows-flyout-*` custom properties) when the viewport is wide
    * enough for `walletSizeX + 32px`; full-screen drawer with bottom wipe when
    * not. Responds to show/hide and branding display requests.
    */
@@ -470,18 +483,16 @@ export class DisplayHostHandler {
     this.visibleLayoutKind = "flyout";
     container.style.setProperty("position", "fixed", "important");
     container.style.setProperty("inset", "auto", "important");
-    container.style.setProperty("top", "auto", "important");
-    container.style.setProperty("left", "auto", "important");
-    container.style.setProperty(
-      "bottom",
-      `${POPOVER_MARGIN_PX}px`,
-      "important",
-    );
-    container.style.setProperty(
-      "right",
-      `${POPOVER_MARGIN_PX}px`,
-      "important",
-    );
+    // Position reads host CSS custom properties (set on the container or any
+    // ancestor), falling back to the lower-right corner. Inline !important
+    // beats host stylesheets, so these variables are the only override path.
+    for (const [property, variable, fallback] of FLYOUT_POSITION) {
+      container.style.setProperty(
+        property,
+        `var(${variable}, ${fallback})`,
+        "important",
+      );
+    }
     container.style.setProperty("width", `${this.walletSizeX}px`, "important");
     container.style.setProperty("height", `${this.walletSizeY}px`, "important");
     container.style.setProperty("pointer-events", "auto", "important");
@@ -490,7 +501,6 @@ export class DisplayHostHandler {
     container.style.setProperty("background", "Canvas", "important");
     container.style.setProperty("border-radius", "12px", "important");
     container.style.setProperty("box-shadow", POPOVER_SHADOW, "important");
-    container.style.setProperty("transform", "none", "important");
     container.style.removeProperty("transition");
   }
 
