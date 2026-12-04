@@ -39,7 +39,7 @@ const oneShot = connectors.find((c) => c.id === "oneShotWallet")!;
 |--------|---------|-------------|
 | `walletUrl` | `https://wallet.1shotapi.com` | Branding Layer URL. |
 | `container` | new `div` on `document.body` | Element (or factory) the wallet iframe mounts into. Never reparent it. |
-| `presentationMode` | `"flyout"` | `"flyout"`: lower-right panel / mobile drawer shown on demand. `"inline"`: always-visible fill of `container`. |
+| `presentationMode` | `"flyout"` | `"flyout"`: panel shown on demand, lower-right by default (move it with the `--ows-flyout-*` CSS custom properties, see [ows-provider](../ows-provider/README.md#flyout-position)); full-screen drawer on narrow screens. `"inline"`: always-visible fill of `container`. |
 | `walletSizeX` / `walletSizeY` | `360` / `600` | Flyout panel size in CSS pixels. |
 | `configure` | — | Host RPC [`configure`](https://1shotapi.com/docs) payload (copy, theme, `destinationUrl`) applied once after the iframe loads. |
 
